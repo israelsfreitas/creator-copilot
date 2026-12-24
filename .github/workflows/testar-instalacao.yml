@@ -1,0 +1,61 @@
+name: Testar instalação
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão a instalar primeiro (vazio = a mais nova)"
+        default: ""
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      VERSAO: ${{ inputs.versao }}
+    steps:
+      - name: Instalar
+        shell: powershell
+        run: |
+          $p = if ($env:VERSAO) { "download/v$env:VERSAO" } else { "latest/download" }
+          irm "https://github.com/${{ github.repository }}/releases/$p/instalar-windows.ps1" | iex
+      - name: Conferir e atualizar
+        shell: bash
+        run: |
+          a() { curl -s -m 60 -H "X-Creator-Copilot: 1" "$@"; echo; }
+          a http://127.0.0.1:8787/health | grep '"ok": true'
+          a "http://127.0.0.1:8787/api/update/status?force=1" | tee st.json; grep '"managed": true' st.json
+          a http://127.0.0.1:8787/api/brains | head -c 300; echo
+          if grep -q '"available": true' st.json; then
+            a -X POST -d '{}' http://127.0.0.1:8787/api/update/apply; sleep 12
+            a "http://127.0.0.1:8787/api/update/status?force=1" | tee st.json; grep '"available": false' st.json
+            ls "$APPDATA/CreatorCopilot/updates"
+          fi
+          reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' //v "Creator Copilot"
+      - name: Registro do app
+        if: always()
+        shell: bash
+        run: tail -30 "$APPDATA/CreatorCopilot/bridge.log" || true
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    env:
+      VERSAO: ${{ inputs.versao }}
+    steps:
+      - name: Instalar
+        run: |
+          p="${VERSAO:+download/v$VERSAO}"; p="${p:-latest/download}"
+          curl -fsSL "https://github.com/${{ github.repository }}/releases/$p/instalar-mac.sh" | bash
+      - name: Conferir e atualizar
+        run: |
+          a() { curl -s -m 60 -H "X-Creator-Copilot: 1" "$@"; echo; }
+          a http://127.0.0.1:8787/health | grep '"ok": true'
+          a "http://127.0.0.1:8787/api/update/status?force=1" | tee st.json; grep '"managed": true' st.json
+          if grep -q '"available": true' st.json; then
+            a -X POST -d '{}' http://127.0.0.1:8787/api/update/apply; sleep 20
+            a "http://127.0.0.1:8787/api/update/status?force=1" | tee st.json; grep '"available": false' st.json
+            ls "$HOME/Library/Application Support/CommentCopilot/updates"
+          fi
+      - name: Registro do app
+        if: always()
+        run: tail -30 "$HOME/Library/Application Support/CommentCopilot/bridge.log" || true
