@@ -25,7 +25,7 @@ jobs:
           a() { curl -s -m 60 -H "X-Creator-Copilot: 1" "$@"; echo; }
           a http://127.0.0.1:8787/health | grep '"ok": true'
           a "http://127.0.0.1:8787/api/update/status?force=1" | tee st.json; grep '"managed": true' st.json
-          a http://127.0.0.1:8787/api/brains | head -c 300; echo
+          a http://127.0.0.1:8787/api/brains > b.json; grep -c '"brains"' b.json
           if grep -q '"available": true' st.json; then
             a -X POST -d '{}' http://127.0.0.1:8787/api/update/apply; sleep 12
             a "http://127.0.0.1:8787/api/update/status?force=1" | tee st.json; grep '"available": false' st.json
