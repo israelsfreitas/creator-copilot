@@ -1,0 +1,41 @@
+name: Testar as IAs do guia
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - name: Instalar as três IAs
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          curl -fsSL https://chatgpt.com/codex/install.sh | sh
+          curl -fsSL https://antigravity.google/cli/install.sh | bash
+      - name: Instalar a Creator Copilot e conferir
+        run: |
+          curl -fsSL "https://github.com/${{ github.repository }}/releases/latest/download/instalar-mac.sh" | bash
+          curl -s -H "X-Creator-Copilot: 1" "http://127.0.0.1:8787/api/brains?rescan=1" > b.json
+          jq -r '.brains[]|"IA \(.id) instalada=\(.installed) login=\(.logged_in) versao=\(.version)"' b.json
+          curl -s -X POST -H "X-Creator-Copilot: 1" -H "Content-Type: application/json" -d '{"allowed":{"claude":true,"codex":true,"antigravity":true}}' http://127.0.0.1:8787/api/brains | jq -c '"liberadas",.allowed'
+          test "$(jq '[.brains[]|select(.id!="gemini" and .installed)]|length' b.json)" = 3
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Instalar as três IAs
+        shell: powershell
+        run: |
+          irm https://claude.ai/install.ps1 | iex
+          irm https://chatgpt.com/codex/install.ps1 | iex
+          irm https://antigravity.google/cli/install.ps1 | iex
+      - name: Instalar a Creator Copilot
+        shell: powershell
+        run: irm "https://github.com/${{ github.repository }}/releases/latest/download/instalar-windows.ps1" | iex
+      - name: Conferir
+        shell: bash
+        run: |
+          curl -s -H "X-Creator-Copilot: 1" "http://127.0.0.1:8787/api/brains?rescan=1" > b.json
+          jq -r '.brains[]|"IA \(.id) instalada=\(.installed) login=\(.logged_in) versao=\(.version)"' b.json
+          test "$(jq '[.brains[]|select(.id!="gemini" and .installed)]|length' b.json)" = 3

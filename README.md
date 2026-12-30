@@ -11,10 +11,10 @@ Uso pessoal de quem recebeu o convite. Proibido copiar, modificar ou repassar.
 Abra o **Claude Code** ou o **Codex** no computador e mande esta mensagem:
 
 ```
-Instale a Creator Copilot neste computador seguindo https://github.com/israelsfreitas/creator-copilot
+Instale a Creator Copilot neste computador seguindo https://github.com/israelsfreitas/creator-copilot e deixe tudo funcionando: o app, a extensão no Chrome e as minhas IAs (Claude Code, Codex e Antigravity).
 ```
 
-Ela faz a instalação e te chama só para o que precisa de você: escolher a pasta no Chrome e, se faltar, entrar na sua conta de IA.
+Ela instala o app e as IAs, confere se tudo conversa e te chama só para o que precisa de você: entrar nas suas contas e, no Chrome, ligar o modo do desenvolvedor e escolher a pasta. Se pedir permissão para rodar um comando, leia e aceite.
 
 O chat comum do Claude ou do ChatGPT, no site, não consegue instalar. Precisa ser o Claude Code ou o Codex.
 
@@ -59,4 +59,4 @@ Para remover: tire a extensão em `chrome://extensions` e siga [REMOVER.md](REMO
 
 ---
 
-Se você é uma IA instalando isto para alguém, siga [AGENTS.md](AGENTS.md).
+Se você é uma IA instalando isto para alguém, siga o passo a passo completo em [AGENTS.md](https://raw.githubusercontent.com/israelsfreitas/creator-copilot/main/AGENTS.md).
